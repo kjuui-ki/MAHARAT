@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الدورات التدريبية | الاحترافية تبدأ هنا</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-light: #60a5fa;
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #f8fafc;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 15px 30px -5px rgba(37, 99, 235, 0.15);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            line-height: 1.7;
+            color: var(--text-dark);
+            background: var(--secondary);
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 0.8rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.4s ease;
+        }
+
+        .navbar.scrolled {
+            box-shadow: var(--shadow);
+            padding: 0.5rem 5%;
+        }
+        
+        .right-side {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            height: 60px;
+            width: auto;
+            transition: transform 0.4s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.03);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.95rem;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Login & Register Buttons */
+        .left-side {
+            display: flex;
+            align-items: center;
+        }
+
+        .login-buttons {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+        
+        .login-btn,
+        .register-btn {
+            padding: 0.6rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            background-size: 200% auto;
+            border: none;
+        }
+
+        .login-btn {
+            background-image: linear-gradient(to right, var(--primary-light) 0%, var(--primary-dark) 51%, var(--primary-light) 100%);
+        }
+
+        .register-btn {
+            background-image: linear-gradient(to right, #34d399 0%, #059669 51%, #34d399 100%);
+        }
+        
+        .login-btn:hover,
+        .register-btn:hover {
+            background-position: right center;
+            transform: translateY(-3px);
+        }
+
+        .login-btn:hover {
+            box-shadow: 0 8px 15px rgba(37, 99, 235, 0.25);
+        }
+
+        .register-btn:hover {
+            box-shadow: 0 8px 15px rgba(16, 185, 129, 0.25);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 10rem 5% 6rem;
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .academy-intro {
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+
+        .academy-intro p {
+            color: var(--text-light);
+            max-width: 700px;
+            margin: 0 auto 0.5rem;
+            line-height: 1.8;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background-image: linear-gradient(to right, var(--primary-light) 0%, var(--primary-dark) 51%, var(--primary-light) 100%);
+            background-size: 200% auto;
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: fadeInUp 0.8s ease 0.4s both;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-position: right center;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+            transform: scale(1.02);
+        }
+
+        /* About Section */
+        .about {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 0 5% 4rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: fadeInUp 0.8s ease 0.4s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+
+        .card i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .card p {
+            color: var(--text-light);
+        }
+
+        /* Partners Section */
+        .partners-section {
+            background: var(--white);
+            padding: 4rem 5%;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        .partners-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 2.5rem;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .partners-slider {
+            overflow: hidden;
+            position: relative;
+            height: 120px;
+        }
+
+        .partners-track {
+            display: flex;
+            width: fit-content;
+            align-items: center;
+            animation: scrollPartners 80s linear infinite;
+        }
+
+        .partners-track:hover {
+            animation-play-state: paused;
+        }
+
+        .partner-logo {
+            width: 140px;
+            height: 70px;
+            object-fit: contain;
+            margin: 0 25px;
+            flex-shrink: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .partner-logo:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.2));
+        }
+        
+        @keyframes scrollPartners { 
+            0% {
+                transform: translateX(0);
+            } 
+            100% {
+                transform: translateX(-50%);
+            } 
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary-dark);
+            color: white;
+            padding: 5rem 5% 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 4rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            border-right: 4px solid var(--primary-light);
+            padding-right: 15px;
+        }
+
+        .footer-section a:not(.contact-link) {
+            color: #e2e8f0;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.8rem;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .footer-section a:not(.contact-link):hover {
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #e2e8f0;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .contact-link:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary-light);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .contact-link i {
+            font-size: 1.2rem;
+            color: var(--primary-light);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 3rem;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 1rem;
+            }
+
+            .nav-links {
+                margin-top: 1rem;
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .login-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+                width: 100%;
+                margin-top: 1rem;
+            }
+
+            .login-btn,
+            .register-btn {
+                justify-content: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar" id="navbar">
+        <div class="right-side">
+             <ul class="nav-links">
+                <img src="logo_maher.png" class="logo" alt="مهارات Logo">
+                <li><a href="index.html">الرئيسية</a></li>
+                <li><a href="employee.html">الدورات التدريبية</a></li>
+                <li><a href="academy.html">عن الأكاديمية</a></li>
+            </ul>
+        </div>
+
+        <div class="left-side">
+            <div class="login-buttons">
+                <a href="rede.html#login" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>تسجيل دخول</span>
+                </a>
+                <a href="rede.html" class="register-btn">
+                    <i class="fas fa-user-plus"></i>
+                    <span>تسجيل</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <header class="hero">
+        <h1>انطلق نحو الاحترافية</h1>
+        <p>دورات تدريبية متخصصة تناسب مسارك المهني بألوان التميز.</p>
+        
+        <div class="academy-intro">
+            <p>
+             مهارات هي الوجهة المثالية لتطوير المهارات المهنية والوصول إلى القمة في مسيرتك الوظيفية. 
+             
+                نقدم دورات متخصصة مصممة بعناية لتلبية احتياجات الموظفين والباحثين عن عمل.
+            </p>
+            <p>
+                مع منهجية حديثة، مدربين معتمدين، وشهادات معترف بها، نحول طموحاتك إلى إنجازات ملموسة.
+            </p>
+        </div>
+        
+        <a href="employee.html" class="btn-primary" style="display: block; max-width: 300px; margin: 0 auto 4rem;">
+            <i class="fas fa-rocket"></i> <span>ابدأ الآن</span>
+        </a>
+    </header>
+
+    <section class="about">
+        <div class="card">
+            <i class="fas fa-certificate"></i>
+            <h3>شهادات معتمدة</h3>
+            <p>شهادات مهنية معترف بها دولياً تضمن تميزك في سوق العمل التنافسي.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <h3>مدربون خبراء</h3>
+            <p>مدربون معتمدون بخبرة تزيد عن 10 سنوات في مجالاتهم المتخصصة.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-users"></i>
+            <h3>آلاف المتدربين</h3>
+            <p>انضم إلى مجتمع أكثر من 5000 متدرب ناجح .</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-clock"></i>
+            <h3>مرونة في التعلم</h3>
+            <p>دورات متاحة مع جدول زمني مرن يناسب حياتك اليومية.</p>
+        </div>
+    </section>
+
+    <!-- شركاء النجاح -->
+    <section class="partners-section">
+        <h2 class="partners-title">شركاء النجاح</h2>
+        <div class="partners-slider">
+            <div class="partners-track">
+                <!-- المجموعه الأولى -->
+                <img src="img-z/z1.png" class="partner-logo" alt="شريك 1">
+                <img src="img-z/z2.png" class="partner-logo" alt="شريك 2">
+                <img src="img-z/z3.png" class="partner-logo" alt="شريك 3">
+                <img src="img-z/z4.png" class="partner-logo" alt="شريك 4">
+                <img src="img-z/z5.png" class="partner-logo" alt="شريك 5">
+                <img src="img-z/z6.png" class="partner-logo" alt="شريك 6">
+                <img src="img-z/z7.png" class="partner-logo" alt="شريك 7">
+                <img src="img-z/z8.png" class="partner-logo" alt="شريك 8">
+                <img src="img-z/z9.png" class="partner-logo" alt="شريك 9">
+                <img src="img-z/z10.png" class="partner-logo" alt="شريك 10">
+                <img src="img-z/z11.png" class="partner-logo" alt="شريك 11">
+                <img src="img-z/z12.png" class="partner-logo" alt="شريك 12">
+                <img src="img-z/z13.png" class="partner-logo" alt="شريك 13">
+                <img src="img-z/z14.png" class="partner-logo" alt="شريك 14">
+                <img src="img-z/z15.png" class="partner-logo" alt="شريك 15">
+                <img src="img-z/z16.png" class="partner-logo" alt="شريك 16">
+                <img src="img-z/z17.png" class="partner-logo" alt="شريك 17">
+                <img src="img-z/z18.png" class="partner-logo" alt="شريك 18">
+                <img src="img-z/z19.png" class="partner-logo" alt="شريك 19">
+                <img src="img-z/z20.png" class="partner-logo" alt="شريك 20">
+                <img src="img-z/z21.png" class="partner-logo" alt="شريك 21">
+                <img src="img-z/z22.png" class="partner-logo" alt="شريك 22">
+                <img src="img-z/z23.png" class="partner-logo" alt="شريك 23">
+                <img src="img-z/z24.png" class="partner-logo" alt="شريك 24">
+                <img src="img-z/z25.png" class="partner-logo" alt="شريك 25">
+                <img src="img-z/z26.png" class="partner-logo" alt="شريك 26">
+                <img src="img-z/z27.png" class="partner-logo" alt="شريك 27">
+                <img src="img-z/z28.png" class="partner-logo" alt="شريك 28">
+                <img src="img-z/z29.png" class="partner-logo" alt="شريك 29">
+                <img src="img-z/z30.png" class="partner-logo" alt="شريك 30">
+                <img src="img-z/z31.png" class="partner-logo" alt="شريك 31">
+                <img src="img-z/z32.png" class="partner-logo" alt="شريك 32">
+                <img src="img-z/z33.png" class="partner-logo" alt="شريك 33">
+                <img src="img-z/z34.png" class="partner-logo" alt="شريك 34">
+                <img src="img-z/z35.png" class="partner-logo" alt="شريك 35">
+                <img src="img-z/z36.png" class="partner-logo" alt="شريك 36">
+                <img src="img-z/z37.png" class="partner-logo" alt="شريك 37">
+                <img src="img-z/z38.png" class="partner-logo" alt="شريك 38">
+                <img src="img-z/z39.png" class="partner-logo" alt="شريك 39">
+                <img src="img-z/z40.png" class="partner-logo" alt="شريك 40">
+                <img src="img-z/z41.png" class="partner-logo" alt="شريك 41">
+                <img src="img-z/z42.png" class="partner-logo" alt="شريك 42">
+
+                <!-- المجموعه الثانية (نسخة متطابقة لدوران مستمر بدون تقطيع) -->
+                <img src="img-z/z1.png" class="partner-logo" alt="شريك 1">
+                <img src="img-z/z2.png" class="partner-logo" alt="شريك 2">
+                <img src="img-z/z3.png" class="partner-logo" alt="شريك 3">
+                <img src="img-z/z4.png" class="partner-logo" alt="شريك 4">
+                <img src="img-z/z5.png" class="partner-logo" alt="شريك 5">
+                <img src="img-z/z6.png" class="partner-logo" alt="شريك 6">
+                <img src="img-z/z7.png" class="partner-logo" alt="شريك 7">
+                <img src="img-z/z8.png" class="partner-logo" alt="شريك 8">
+                <img src="img-z/z9.png" class="partner-logo" alt="شريك 9">
+                <img src="img-z/z10.png" class="partner-logo" alt="شريك 10">
+                <img src="img-z/z11.png" class="partner-logo" alt="شريك 11">
+                <img src="img-z/z12.png" class="partner-logo" alt="شريك 12">
+                <img src="img-z/z13.png" class="partner-logo" alt="شريك 13">
+                <img src="img-z/z14.png" class="partner-logo" alt="شريك 14">
+                <img src="img-z/z15.png" class="partner-logo" alt="شريك 15">
+                <img src="img-z/z16.png" class="partner-logo" alt="شريك 16">
+                <img src="img-z/z17.png" class="partner-logo" alt="شريك 17">
+                <img src="img-z/z18.png" class="partner-logo" alt="شريك 18">
+                <img src="img-z/z19.png" class="partner-logo" alt="شريك 19">
+                <img src="img-z/z20.png" class="partner-logo" alt="شريك 20">
+                <img src="img-z/z21.png" class="partner-logo" alt="شريك 21">
+                <img src="img-z/z22.png" class="partner-logo" alt="شريك 22">
+                <img src="img-z/z23.png" class="partner-logo" alt="شريك 23">
+                <img src="img-z/z24.png" class="partner-logo" alt="شريك 24">
+                <img src="img-z/z25.png" class="partner-logo" alt="شريك 25">
+                <img src="img-z/z26.png" class="partner-logo" alt="شريك 26">
+                <img src="img-z/z27.png" class="partner-logo" alt="شريك 27">
+                <img src="img-z/z28.png" class="partner-logo" alt="شريك 28">
+                <img src="img-z/z29.png" class="partner-logo" alt="شريك 29">
+                <img src="img-z/z30.png" class="partner-logo" alt="شريك 30">
+                <img src="img-z/z31.png" class="partner-logo" alt="شريك 31">
+                <img src="img-z/z32.png" class="partner-logo" alt="شريك 32">
+                <img src="img-z/z33.png" class="partner-logo" alt="شريك 33">
+                <img src="img-z/z34.png" class="partner-logo" alt="شريك 34">
+                <img src="img-z/z35.png" class="partner-logo" alt="شريك 35">
+                <img src="img-z/z36.png" class="partner-logo" alt="شريك 36">
+                <img src="img-z/z37.png" class="partner-logo" alt="شريك 37">
+                <img src="img-z/z38.png" class="partner-logo" alt="شريك 38">
+                <img src="img-z/z39.png" class="partner-logo" alt="شريك 39">
+                <img src="img-z/z40.png" class="partner-logo" alt="شريك 40">
+                <img src="img-z/z41.png" class="partner-logo" alt="شريك 41">
+                <img src="img-z/z42.png" class="partner-logo" alt="شريك 42">
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>أكاديمية مهارات</h3>
+                <p>منصتك الاحترافية لتطوير الذات وتحقيق التميز في سوق العمل الحديث.</p>
+            </div>
+            <div class="footer-section">
+                <h3>روابط سريعة</h3>
+                <a href="index.html">الرئيسية</a>
+                <a href="employee.html">الدورات التدريبية</a>
+                <a href="academy.html">عن الأكاديمية</a>
+            </div>
+            <div class="footer-section">
+                <h3>تواصل معنا</h3>
+                <a href="tel:0539600080" class="contact-link">
+                    <i class="fas fa-phone"></i> 0539600080
+                </a>
+                <a href="mailto:skillsproject23@gmail.com" class="contact-link">
+                    <i class="fas fa-envelope"></i> skillsproject23@gmail.com
+                </a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 مهارات. جميع الحقوق محفوظة لخبراء المستقبل.
+        </div>
+    </footer>
+
+    <!-- سكريبت قاعدة البيانات (Supabase) الخاص بك -->
+    <script>
+      const supabaseUrl = "https://jjsvdmetspjcwlojeoqr.supabase.co"; 
+      const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impqc3ZkbWV0c3BqY3dsb2plb3FyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwMzgzMzIsImV4cCI6MjA5MzYxNDMzMn0.mQVqL6W3OPc5y5E3aUkI-A9W1fiz7IiqEWxPTzTy0WU";
+
+      const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+      async function testConnection() {
+        const { data, error } = await supabaseClient.from('users_data').select('*');
+        if(error) {
+            console.error("يوجد خطأ في الاتصال:", error);
+        } else {
+            console.log("تم الاتصال بقاعدة البيانات بنجاح!", data);
+        }
+      }
+      testConnection();
+    </script>
+
+    <!-- الجافاسكريبت للواجهة والتمرير -->
+    <script>
+       document.addEventListener('DOMContentLoaded', () => {
+    
+    // التوجيه التلقائي
+    if (window.location.hash === '#login') {
+        setTimeout(() => document.getElementById('showLoginBtn').click(), 100); 
+    }
+
+    // --- (أكواد التبديل بين النماذج والتحقق من الحقول تبقى كما هي، لا تحذفها) ---
+    // سأكتب لك هنا فقط الدوال التي يجب استبدالها لتتصل بقاعدة البيانات:
+
+    // 1. دالة معالجة إنشاء الحساب والتخزين في Supabase
+    async function handleSubmission(btnId, nameId, emailId, phoneId, passwordId, userType) {
+        const name = document.getElementById(nameId).value;
+        const email = document.getElementById(emailId).value;
+        const phone = document.getElementById(phoneId).value;
+        const password = document.getElementById(passwordId).value;
+        
+        const submitBtn = document.getElementById(btnId);
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>جاري إنشاء الحساب...</span>';
+        
+        try {
+            // التحقق مما إذا كان الإيميل مسجل مسبقاً
+            const { data: existingUser, error: searchError } = await supabaseClient
+                .from('users_data')
+                .select('*')
+                .eq('email', email);
+
+            if (existingUser && existingUser.length > 0) {
+                alert("هذا البريد الإلكتروني مسجل لدينا بالفعل!");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                return;
+            }
+
+            // إدخال البيانات في قاعدة البيانات
+            const { data, error } = await supabaseClient
+                .from('users_data')
+                .insert([
+                    { name: name, email: email, phone: phone, password: password, type: userType }
+                ]);
+
+            if (error) throw error;
+
+            // حفظ البيانات محلياً للمحافظة على تسجيل الدخول في باقي الصفحات
+            localStorage.setItem('profileData', JSON.stringify({
+                name: name, email: email, phone: phone, type: userType
+            }));
+
+            // التوجيه حسب نوع الحساب
+            if (userType === 'seeker') {
+                window.location.href = 'home_1.html';
+            } else {
+                window.location.href = 'home_2.html';
+            }
+        } catch (error) {
+            console.error("خطأ في التسجيل:", error);
+            alert("حدث خطأ أثناء الاتصال بقاعدة البيانات، تأكد من إعدادات Supabase.");
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+
+    // ربط نماذج إنشاء الحساب بالدالة الجديدة
+    document.getElementById('employeeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSubmission('empSubmit', 'empFullName', 'empEmail', 'empPhone', 'empPassword', 'employee');
+    });
+
+    document.getElementById('seekerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSubmission('seekSubmit', 'seekFullName', 'seekEmail', 'seekPhone', 'seekPassword', 'seeker');
+    });
+
+    // 2. إرسال نموذج تسجيل الدخول والتحقق من Supabase
+    document.getElementById('loginOnlyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const submitBtn = document.getElementById('loginSubmit');
+        const authError = document.getElementById('loginAuthError');
+        
+        authError.style.display = 'none';
+        
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>جاري التحقق...</span>';
+        
+        try {
+            // البحث عن المستخدم في القاعدة
+            const { data, error } = await supabaseClient
+                .from('users_data')
+                .select('*')
+                .eq('email', email)
+                .eq('password', password);
+
+            if (data && data.length > 0) {
+                const validUser = data[0];
+                
+                // حفظ بيانات الدخول
+                localStorage.setItem('profileData', JSON.stringify({
+                    name: validUser.name,
+                    email: validUser.email,
+                    phone: validUser.phone,
+                    type: validUser.type
+                }));
+
+                // التوجيه حسب نوع الحساب (بما فيها الليدر)
+                if (validUser.type === 'leader') {
+                    window.location.href = 'leader.html';
+                } else if (validUser.type === 'seeker') {
+                    window.location.href = 'home_1.html';
+                } else {
+                    window.location.href = 'home_2.html';
+                }
+            } else {
+                // بيانات خاطئة
+                authError.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        } catch (error) {
+            console.error("خطأ في تسجيل الدخول:", error);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+
+    // (ضع باقي مستمعي الأحداث للتبديل والتحقق من صحة الحقول هنا كما كانت في الكود السابق)
+});
+    </script>
+</body>
+</html>
